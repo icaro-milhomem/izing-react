@@ -14,7 +14,7 @@ import Tenant from "./Tenant";
 import User from "./User";
 
 @Table
-class ContactWallet extends Model<ContactWallet> {
+class ContactWallet extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

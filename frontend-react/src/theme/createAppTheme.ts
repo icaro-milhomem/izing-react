@@ -1,11 +1,11 @@
-import { alpha, createTheme, type Theme, type ThemeOptions } from '@mui/material/styles'
+import { alpha, darken, createTheme, type Theme, type ThemeOptions } from '@mui/material/styles'
 import type { ThemeColors } from '@/utils/themeApply'
 import { surface } from '@/theme/colors'
 
 const fontFamily = '"Plus Jakarta Sans", "Inter", "Roboto", sans-serif'
 
 function buildShadows(isLight: boolean): Theme['shadows'] {
-  const soft = isLight ? 'rgba(76, 29, 149, 0.08)' : 'rgba(0, 0, 0, 0.35)'
+  const soft = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(0, 0, 0, 0.35)'
   return Array.from({ length: 25 }, (_, i) => {
     if (i === 0) return 'none'
     if (i === 1) return `0 1px 2px ${soft}`
@@ -24,7 +24,7 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
       primary: {
         main: colors.primary,
         light: alpha(colors.primary, 0.75),
-        dark: '#5B21B6',
+        dark: darken(colors.primary, 0.2),
         contrastText: '#ffffff'
       },
       secondary: {
@@ -37,14 +37,14 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
       error: { main: '#EF4444', light: '#F87171', dark: '#DC2626' },
       info: { main: colors.accent, light: '#22D3EE', dark: '#0891B2' },
       background: isLight
-        ? { default: colors.secondary || surface.lightBg, paper: surface.lightPaper }
+        ? { default: '#F4F5F7', paper: surface.lightPaper }
         : { default: surface.darkBg, paper: surface.darkPaper },
-      divider: isLight ? alpha('#4C1D95', 0.08) : alpha('#ffffff', 0.08),
+      divider: isLight ? alpha('#0F172A', 0.11) : alpha('#ffffff', 0.12),
       text: isLight
-        ? { primary: '#1E1B4B', secondary: '#64748B' }
+        ? { primary: '#172033', secondary: '#526179' }
         : { primary: '#F1F5F9', secondary: '#94A3B8' }
     },
-    shape: { borderRadius: 16 },
+    shape: { borderRadius: 8 },
     typography: {
       fontFamily,
       h4: { fontWeight: 700, letterSpacing: '-0.03em' },
@@ -58,11 +58,11 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
       MuiCssBaseline: {
         styleOverrides: {
           body: {
-            scrollbarColor: isLight ? '#C4B5FD transparent' : '#334155 transparent'
+            scrollbarColor: isLight ? '#B7C0CC transparent' : '#48576B transparent'
           },
           '*::-webkit-scrollbar': { width: 8, height: 8 },
           '*::-webkit-scrollbar-thumb': {
-            backgroundColor: isLight ? '#C4B5FD' : '#334155',
+            backgroundColor: isLight ? '#B7C0CC' : '#48576B',
             borderRadius: 999
           }
         }
@@ -71,7 +71,7 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
         defaultProps: { disableElevation: true },
         styleOverrides: {
           root: {
-            borderRadius: 14,
+            borderRadius: 8,
             paddingInline: 20,
             minHeight: 42
           }
@@ -80,12 +80,7 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
           {
             props: { variant: 'contained', color: 'primary' },
             style: {
-              backgroundImage: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.accent} 100%)`,
-              boxShadow: `0 10px 28px ${alpha(colors.primary, 0.35)}`,
-              '&:hover': {
-                backgroundImage: `linear-gradient(135deg, ${alpha(colors.primary, 0.92)} 0%, ${alpha(colors.accent, 0.92)} 100%)`,
-                boxShadow: `0 14px 32px ${alpha(colors.primary, 0.42)}`
-              }
+              boxShadow: `0 2px 4px ${alpha(colors.primary, 0.20)}`
             }
           },
           {
@@ -105,18 +100,16 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
         defaultProps: { elevation: 0 },
         styleOverrides: {
           root: {
-            borderRadius: 20,
+            borderRadius: 10,
             border: `1px solid ${isLight ? alpha(colors.primary, 0.08) : alpha('#ffffff', 0.08)}`,
-            backgroundImage: isLight
-              ? `linear-gradient(180deg, #ffffff 0%, ${alpha(colors.secondary, 0.35)} 100%)`
-              : 'none',
-            boxShadow: isLight ? `0 12px 40px ${alpha(colors.primary, 0.06)}` : 'none'
+            backgroundImage: 'none',
+            boxShadow: isLight ? '0 2px 8px rgba(15, 23, 42, 0.04)' : 'none'
           }
         }
       },
       MuiPaper: {
         styleOverrides: {
-          rounded: { borderRadius: 20 }
+          rounded: { borderRadius: 10 }
         }
       },
       MuiTextField: {
@@ -124,7 +117,7 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
         styleOverrides: {
           root: {
             '& .MuiOutlinedInput-root': {
-              borderRadius: 14,
+              borderRadius: 8,
               transition: 'box-shadow 0.2s ease, border-color 0.2s ease',
               '&.Mui-focused': {
                 boxShadow: `0 0 0 4px ${alpha(colors.primary, 0.12)}`
@@ -164,7 +157,7 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
         styleOverrides: {
           root: {
             minHeight: 46,
-            borderRadius: 14,
+            borderRadius: 8,
             fontWeight: 600,
             textTransform: 'none'
           }
@@ -172,7 +165,7 @@ export function createAppTheme(mode: 'light' | 'dark', colors: ThemeColors) {
       },
       MuiAlert: {
         styleOverrides: {
-          root: { borderRadius: 14, fontWeight: 500 }
+          root: { borderRadius: 8, fontWeight: 500 }
         }
       },
       MuiIconButton: {

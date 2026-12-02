@@ -18,10 +18,10 @@ export function DarkModeToggle({ dense, variant = 'default' }: DarkModeTogglePro
     <Tooltip title={isDark ? 'Desativar modo escuro' : 'Ativar modo escuro'}>
       <FormControlLabel
         sx={{
-          mx: dense ? 0 : onSidebar ? 0 : 1,
+          m: 0,
           px: dense ? 0 : onSidebar ? 0 : 1,
           py: dense ? 0 : 0.5,
-          width: dense || onSidebar ? '100%' : '100%',
+          width: '100%',
           justifyContent: 'space-between',
           color: onSidebar ? sidebar.text : 'inherit',
           '& .MuiFormControlLabel-label': {

@@ -12,7 +12,7 @@ import {
 import Tenant from "./Tenant";
 
 @Table
-class Setting extends Model<Setting> {
+class Setting extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

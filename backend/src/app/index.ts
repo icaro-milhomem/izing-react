@@ -20,7 +20,7 @@ export default async function application() {
   await bootstrap(app);
 
   async function start() {
-    const host = app.get("host") || "0.0.0.0";
+    const host = app.get("host") || env.HOST || "0.0.0.0";
     app.server = httpServer.listen(port, host, async () => {
       console.info(`Web server listening at: http://${host}:${port}/`);
     });

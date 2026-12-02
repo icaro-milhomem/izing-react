@@ -66,7 +66,7 @@ const CreateCampaignContactsService = async ({
   }
 
   try {
-    await CampaignContacts.bulkCreate(filterData);
+    await CampaignContacts.bulkCreate(filterData.map(value => ({ ...value })));
   } catch (error) {
     throw new AppError(error.message);
   }

@@ -19,7 +19,7 @@ import Tenant from "./Tenant";
 import Whatsapp from "./Whatsapp";
 
 // @Table({ freezeTableName: true })
-class ApiMessage extends Model<ApiMessage> {
+class ApiMessage extends Model {
   @PrimaryKey
   @Default(uuidV4)
   @Column(DataType.UUID)

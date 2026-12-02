@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../../helpers/assertSupportedChannel";
 import AppError from "../../errors/AppError";
 import { getIO } from "../../libs/socket";
 import Whatsapp from "../../models/Whatsapp";
@@ -41,15 +42,11 @@ const CreateWhatsAppService = async ({
   logo,
   isDefault = false
 }: Request): Promise<Response> => {
+  assertSupportedChannel(type);
   if (type === "waba" && (!tokenAPI || !wabaBSP)) {
     throw new AppError("WABA: favor informar o Token e a BSP");
   }
 
-  if (type === "instagram" && !instagramUser) {
-    throw new AppError(
-      "Instagram: favor informar o Usuário e senha corretamente."
-    );
-  }
 
   if (type === "telegram" && !tokenTelegram) {
     throw new AppError("Telegram: favor informar o Token.");

@@ -19,7 +19,7 @@ import User from "./User";
 import Whatsapp from "./Whatsapp";
 
 @Table
-class Campaign extends Model<Campaign> {
+class Campaign extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

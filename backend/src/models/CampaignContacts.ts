@@ -17,7 +17,7 @@ import Contact from "./Contact";
 import Message from "./Message";
 
 @Table
-class CampaignContacts extends Model<CampaignContacts> {
+class CampaignContacts extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

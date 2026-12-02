@@ -18,7 +18,30 @@ if ! pg_isready -h localhost -p 5432 &>/dev/null 2>&1; then
   SKIP_RABBITMQ="$SKIP_RABBITMQ" bash "$ROOT/setup-local.sh"
 fi
 
-if ! redis-cli -a '123@mudar' ping &>/dev/null 2>&1; then
+if ! (cd "$ROOT/backend" && node <<'NODE'
+require("dotenv").config({ path: ".env" });
+const Redis = require("ioredis");
+const client = new Redis({
+  host: process.env.IO_REDIS_SERVER || "127.0.0.1",
+  port: Number(process.env.IO_REDIS_PORT || 6379),
+  password: process.env.IO_REDIS_PASSWORD || undefined,
+  lazyConnect: true,
+  connectTimeout: 3000,
+  retryStrategy: () => null
+});
+client.on("error", () => {});
+(async () => {
+  try {
+    await client.connect();
+    if (await client.ping() !== "PONG") throw new Error("Redis indisponível");
+    await client.quit();
+  } catch (_) {
+    client.disconnect();
+    process.exitCode = 1;
+  }
+})();
+NODE
+); then
   echo "ERRO: Redis não responde em localhost:6379"
   exit 1
 fi

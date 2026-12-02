@@ -34,7 +34,7 @@ import ChatFlow from "./ChatFlow";
 //   where: { isDeleted: false }
 // }))
 @Table
-class Whatsapp extends Model<Whatsapp> {
+class Whatsapp extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

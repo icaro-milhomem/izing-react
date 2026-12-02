@@ -28,7 +28,6 @@ import {
   RotateCcw
 } from 'lucide-react'
 import { ActionIconButton } from '@/components/icons/ActionIconButton'
-import { LabeledIconButton } from '@/components/icons/LabeledIconButton'
 import { ICON_SIZE, ICON_STROKE } from '@/components/icons/iconStyles'
 import { useNavigate } from 'react-router-dom'
 import { useSnackbar } from 'notistack'
@@ -55,7 +54,6 @@ import type { Contact, Message, Queue } from '@/types/entities'
 import { useWhatsappStore } from '@/store/whatsappStore'
 import { buildChatTimeline } from '@/utils/chatTimeline'
 import { messageBelongsToTicket } from '@/utils/messageTicket'
-import { getChatBubblePalette } from '@/utils/chatBubbleStyles'
 import { useBrandTokens } from '@/hooks/useBrandTokens'
 import { canUseWavoip, openWavoipCall } from '@/utils/callHelpers'
 import type { TicketLogEntry } from '@/utils/ticketLogHelpers'
@@ -75,8 +73,7 @@ export function ChatView({ ticketId, filas }: ChatViewProps) {
   const navigate = useNavigate()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
-  const { colors, mode } = useBrandTokens()
-  const chatPalette = getChatBubblePalette(mode, colors)
+  const { mode } = useBrandTokens()
   const { enqueueSnackbar } = useSnackbar()
   const focusedTicket = useTicketStore(s => s.focusedTicket)
   const messages = useTicketStore(s => s.messages)
@@ -438,13 +435,19 @@ export function ChatView({ ticketId, filas }: ChatViewProps) {
           elevation={0}
           sx={{
             flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            borderRadius: 0,
             borderBottom: 1,
             borderColor: 'divider'
           }}
         >
           <Box
             sx={{
-              p: 1.5,
+              py: 1.5,
+              px: { xs: 1.5, lg: 2.5 },
+              flex: { xs: '1 0 100%', lg: 1 },
               display: 'flex',
               alignItems: 'center',
               gap: 1,
@@ -505,52 +508,52 @@ export function ChatView({ ticketId, filas }: ChatViewProps) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 0.5,
-                px: 1.5,
-                pb: 1.25,
+                px: { xs: 1.5, lg: 2 },
+                pb: { xs: 1.25, lg: 0 },
+                minWidth: 0,
+                '& .MuiIconButton-root': { width: 36, height: 36, borderRadius: '9px' },
                 overflowX: 'auto',
                 '&::-webkit-scrollbar': { height: 4 }
               }}
             >
-              <LabeledIconButton
-                label="Agenda"
-                tooltip={scheduledPanelOpen ? 'Ocultar agendadas' : 'Mensagens agendadas'}
+              <ActionIconButton
+                title={scheduledPanelOpen ? 'Ocultar agendadas' : 'Mensagens agendadas'}
+                aria-label="Mensagens agendadas"
+                aria-pressed={scheduledPanelOpen}
                 active={scheduledPanelOpen}
-                icon={
-                  <Badge badgeContent={scheduledCount} color="primary" invisible={scheduledCount === 0}>
-                    <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                  </Badge>
-                }
-                onClick={() => setScheduledPanelOpen(v => !v)}
-              />
-              <LabeledIconButton
-                label="Ligar"
-                tooltip="Ligar via Wavoip"
-                disabled={!wavoipEnabled}
-                active={wavoipEnabled}
-                icon={<Phone size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                onClick={handleWavoipCall}
-              />
-              <LabeledIconButton
-                label="Encaminhar"
-                tooltip="Encaminhar várias mensagens"
+                onClick={() => setScheduledPanelOpen(value => !value)}
+              >
+                <Badge badgeContent={scheduledCount} color="primary" invisible={scheduledCount === 0}>
+                  <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                </Badge>
+              </ActionIconButton>
+              {wavoipEnabled && (
+                <ActionIconButton title="Ligar via Wavoip" aria-label="Ligar" onClick={handleWavoipCall}>
+                  <Phone size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                </ActionIconButton>
+              )}
+              <ActionIconButton
+                title="Encaminhar várias mensagens"
+                aria-label="Encaminhar mensagens"
+                aria-pressed={multiForward}
                 active={multiForward}
-                icon={<Forward size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                onClick={() => setMultiForward(v => !v)}
-              />
-              <LabeledIconButton
-                label="Agendar"
-                tooltip="Agendar mensagem"
-                icon={<CalendarClock size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                onClick={() => setScheduleOpen(true)}
-              />
-              <LabeledIconButton
-                label="Resolver"
-                tooltip="Marcar como resolvido"
-                icon={<CheckCircle2 size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                onClick={() => setMultiForward(value => !value)}
+              >
+                <Forward size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+              </ActionIconButton>
+              <ActionIconButton title="Agendar mensagem" aria-label="Agendar mensagem" onClick={() => setScheduleOpen(true)}>
+                <CalendarClock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+              </ActionIconButton>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<CheckCircle2 size={16} />}
                 disabled={statusChanging}
                 onClick={() => changeStatus('closed')}
-                sx={{ color: 'success.main' }}
-              />
+                sx={{ minHeight: 36, borderRadius: '9px', px: 1.25, whiteSpace: 'nowrap' }}
+              >
+                Resolver
+              </Button>
               <ActionIconButton title="Mais opções" onClick={e => setMenuAnchor(e.currentTarget)}>
                 <MoreVertical size={ICON_SIZE} strokeWidth={ICON_STROKE} />
               </ActionIconButton>
@@ -593,15 +596,11 @@ export function ChatView({ ticketId, filas }: ChatViewProps) {
             flex: 1,
             minHeight: 0,
             overflowY: 'auto',
-            px: 2,
             py: 1.5,
             display: 'flex',
             flexDirection: 'column',
-            bgcolor: chatPalette.wallpaper,
-            backgroundImage:
-              mode === 'dark'
-                ? 'radial-gradient(circle at 20% 20%, rgba(32,44,51,0.35) 0, transparent 45%), radial-gradient(circle at 80% 0%, rgba(32,44,51,0.25) 0, transparent 40%)'
-                : `radial-gradient(circle at 20% 20%, color-mix(in srgb, ${colors.secondary} 50%, transparent) 0, transparent 42%), radial-gradient(circle at 80% 0%, color-mix(in srgb, ${colors.primary} 12%, transparent) 0, transparent 38%)`
+            bgcolor: mode === 'dark' ? '#111620' : '#F6F7F9',
+            px: { xs: 1.5, md: 3, xl: 5 }
           }}
         >
           {hasMoreMessages && (

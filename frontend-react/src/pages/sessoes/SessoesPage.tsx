@@ -26,14 +26,11 @@ import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
 import EditIcon from '@mui/icons-material/Edit'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import QrCodeIcon from '@mui/icons-material/QrCode'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { useSnackbar } from 'notistack'
 import { AdminOnly, PageHeader } from '@/components/PageHeader'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ChannelLogo } from '@/components/atendimento/ChannelLogo'
 import { WhatsappQrDialog } from '@/components/whatsapp/WhatsappQrDialog'
-import { FacebookConnectButton } from '@/components/whatsapp/FacebookConnectButton'
 import { resolveBackendError } from '@/api/backendErrors'
 import { buildHubChannelPayload, createHubChannels, listHubChannels, type HubChannelOption } from '@/api/hub'
 import { uploadFile } from '@/api/upload'
@@ -81,8 +78,6 @@ function emptyForm(): Partial<WhatsappSession> {
     farewellMessage: '',
     wavoip: '',
     tokenTelegram: '',
-    instagramUser: '',
-    instagramKey: '',
     wabaBSP: '360',
     tokenAPI: '',
     isDefault: false
@@ -112,8 +107,6 @@ function ChannelDialog({
   const [hubOptions, setHubOptions] = useState<HubChannelOption[]>([])
   const [selectedHubId, setSelectedHubId] = useState('')
   const [hubLoading, setHubLoading] = useState(false)
-  const [instagramEditPassword, setInstagramEditPassword] = useState(false)
-  const [showInstagramPassword, setShowInstagramPassword] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { enqueueSnackbar } = useSnackbar()
 
@@ -126,7 +119,7 @@ function ChannelDialog({
       .then(res => {
         if (cancelled) return
         const options = (res.data || []).filter(
-          hub => hub.channel === 'facebook' || hub.channel === 'instagram'
+          hub => hub.channel === 'whatsapp'
         )
         setHubOptions(options)
       })
@@ -155,8 +148,6 @@ function ChannelDialog({
       setForm(emptyForm())
       setExisting(null)
       setSelectedHubId('')
-      setInstagramEditPassword(false)
-      setShowInstagramPassword(false)
       return
     }
 
@@ -167,8 +158,6 @@ function ChannelDialog({
         if (cancelled) return
         setForm(res.data)
         setExisting(res.data)
-        setInstagramEditPassword(false)
-        setShowInstagramPassword(false)
       })
       .catch(err => {
         if (!cancelled) {
@@ -209,17 +198,6 @@ function ChannelDialog({
     if (!name || name.length < 2) {
       enqueueSnackbar('Informe um nome com pelo menos 2 caracteres', { variant: 'warning' })
       return
-    }
-
-    if (form.type === 'instagram') {
-      if (!form.instagramUser?.trim()) {
-        enqueueSnackbar('Informe o usuário do Instagram', { variant: 'warning' })
-        return
-      }
-      if (!channelId && !form.instagramKey?.trim()) {
-        enqueueSnackbar('Informe a senha do Instagram', { variant: 'warning' })
-        return
-      }
     }
 
     if (form.type === 'waba') {
@@ -295,8 +273,6 @@ function ChannelDialog({
                 <MenuItem value="whatsapp">WhatsApp</MenuItem>
                 <MenuItem value="telegram">Telegram</MenuItem>
                 <MenuItem value="hub">Hub Notificame</MenuItem>
-                <MenuItem value="instagram">Instagram</MenuItem>
-                <MenuItem value="messenger">Messenger</MenuItem>
                 <MenuItem value="waba">WhatsApp Business (WABA)</MenuItem>
               </Select>
             </FormControl>
@@ -352,46 +328,6 @@ function ChannelDialog({
                 onChange={e => setForm(f => ({ ...f, wavoip: e.target.value }))}
               />
             )}
-            {form.type === 'instagram' && (
-              <>
-                <TextField
-                  fullWidth
-                  label="Usuário Instagram"
-                  margin="normal"
-                  value={form.instagramUser || ''}
-                  helperText="Seu usuário do Instagram (sem @)"
-                  onChange={e => setForm(f => ({ ...f, instagramUser: e.target.value }))}
-                />
-                {channelId && !instagramEditPassword ? (
-                  <Button sx={{ mt: 1 }} onClick={() => setInstagramEditPassword(true)}>
-                    Alterar senha
-                  </Button>
-                ) : (
-                  <TextField
-                    fullWidth
-                    label="Senha Instagram"
-                    margin="normal"
-                    type={showInstagramPassword ? 'text' : 'password'}
-                    value={form.instagramKey || ''}
-                    helperText="Senha utilizada para logar no Instagram"
-                    onChange={e => setForm(f => ({ ...f, instagramKey: e.target.value }))}
-                    slotProps={{
-                      input: {
-                        endAdornment: (
-                          <IconButton
-                            edge="end"
-                            onClick={() => setShowInstagramPassword(v => !v)}
-                            aria-label="mostrar senha"
-                          >
-                            {showInstagramPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                          </IconButton>
-                        )
-                      }
-                    }}
-                  />
-                )}
-              </>
-            )}
             {form.type === 'waba' && (
               <>
                 <FormControl fullWidth margin="normal">
@@ -413,11 +349,6 @@ function ChannelDialog({
                   onChange={e => setForm(f => ({ ...f, tokenAPI: e.target.value }))}
                 />
               </>
-            )}
-            {form.type === 'messenger' && !channelId && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                Após criar o canal, use o botão &quot;Vincular Facebook&quot; no card para conectar a página.
-              </Typography>
             )}
             {!isHub && (
               <TextField
@@ -625,11 +556,6 @@ export function SessoesPage() {
                   {item.number && (
                     <Typography variant="body2" sx={{ mt: 1 }}>Número: {item.number}</Typography>
                   )}
-                  {item.type === 'messenger' && (
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                      Página: {item.fbObject?.name || 'Nenhuma página configurada.'}
-                    </Typography>
-                  )}
                   <FormControl fullWidth size="small" sx={{ mt: 2 }}>
                     <InputLabel>Fila</InputLabel>
                     <Select
@@ -665,16 +591,13 @@ export function SessoesPage() {
                       {item.qrcode && isPairingCode(item.qrcode) ? 'Ver código' : 'QR Code'}
                     </Button>
                   )}
-                  {item.type === 'messenger' && !item.fbObject?.name && (
-                    <FacebookConnectButton channel={item} onConnected={refresh} />
-                  )}
-                  {item.status === 'OPENING' && !item.qrcode && item.type !== 'messenger' && (
+                  {item.status === 'OPENING' && !item.qrcode && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <CircularProgress size={18} />
                       <Typography variant="body2">Conectando...</Typography>
                     </Box>
                   )}
-                  {item.status === 'DISCONNECTED' && !isHubFormType(item.type) && item.type !== 'messenger' && (
+                  {item.status === 'DISCONNECTED' && !isHubFormType(item.type) && (
                     <>
                       <Button variant="contained" color="success" onClick={() => startSession.mutate(item.id)}>
                         Conectar
@@ -684,7 +607,7 @@ export function SessoesPage() {
                       )}
                     </>
                   )}
-                  {item.status === 'CONNECTED' && !isHubFormType(item.type) && item.type !== 'messenger' && (
+                  {item.status === 'CONNECTED' && !isHubFormType(item.type) && (
                     <Button color="error" onClick={() => disconnect.mutate(item.id)}>
                       Desconectar
                     </Button>

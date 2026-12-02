@@ -1,6 +1,6 @@
 import makeWASocket, {
   DisconnectReason,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   jidNormalizedUser,
   useMultiFileAuthState,
   WASocket
@@ -158,7 +158,14 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
     logger.info(`initBaileys: starting session ${whatsapp.name} (id=${whatsapp.id})`);
     const authPath = path.join(BAILEYS_AUTH_ROOT, `session-${whatsapp.id}`);
     const { state, saveCreds } = await useMultiFileAuthState(authPath);
-    const { version } = await fetchLatestBaileysVersion();
+    const { version, isLatest, error: versionError } =
+      await fetchLatestWaWebVersion({ signal: AbortSignal.timeout(10_000) });
+    if (!isLatest) {
+      const reason = versionError as { message?: string } | undefined;
+      logger.warn(
+        `Baileys version lookup session=${whatsapp.id}: ${reason?.message ?? "unknown error"} (bundled version ${version.join(".")})`
+      );
+    }
 
     const sock = makeWASocket({
       auth: state,
@@ -179,6 +186,27 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
     sock.isOpen = false;
     setSession(sock);
 
+    // Baileys rc14 treats the string "0" as an offline delivery.
+    sock.ws.prependListener("CB:message", node => {
+      const offline = node.attrs.offline;
+      if (offline === "0") delete node.attrs.offline;
+      logger.info(
+        `Baileys transport message session=${whatsapp.id} delivery=${offline == null ? "live" : offline === "0" ? "offline-zero" : "offline"}`
+      );
+    });
+
+    // Remove this compatibility handler once Baileys handles top-level status.
+    if (!sock.ws.listenerCount("CB:status")) {
+      sock.ws.on("CB:status", node => {
+        if (!node.attrs.id || !node.attrs.from) return;
+        void sock.sendMessageAck(node)
+          .then(() => logger.debug(`Baileys status acknowledged session=${whatsapp.id}`))
+          .catch(error => logger.warn(
+            `Baileys status acknowledgement failed session=${whatsapp.id}: ${error.message}`
+          ));
+      });
+    }
+
     sock.ev.on("creds.update", () => {
       void saveCreds().catch(error =>
         logger.error(`Baileys saveCreds ${whatsapp.id}: ${error}`)
@@ -187,6 +215,15 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
 
     sock.ev.on("messages.upsert", event => {
       if (!event.messages?.length) return;
+
+      const incoming = event.messages.filter(
+        message => message.key?.fromMe === false
+      );
+      if (incoming.length) {
+        logger.info(
+          `Baileys incoming session=${whatsapp.id} type=${event.type} count=${incoming.length} withContent=${incoming.filter(message => message.message).length}`
+        );
+      }
 
       if (process.env.BAILEYS_VERBOSE === "true") {
         logger.debug(
@@ -206,6 +243,9 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
     });
 
     sock.ev.on("connection.update", async update => {
+      if (update.receivedPendingNotifications) {
+        logger.info(`Baileys offline sync complete session=${whatsapp.id}`);
+      }
       try {
         const fresh = await Whatsapp.findByPk(whatsapp.id);
         if (!fresh) return;
@@ -235,6 +275,7 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
             session: "baileys",
             number: ownNumber || fresh.number
           });
+          logger.info(`Baileys connected session=${whatsapp.id}`);
 
           try {
             await sock.sendPresenceUpdate("available");
@@ -262,9 +303,12 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
           sock.isOpen = false;
           clearSessionInterval(sock);
 
-          const statusCode = (update.lastDisconnect?.error as Boom | undefined)
-            ?.output?.statusCode;
+          const disconnectError = update.lastDisconnect?.error as Boom | undefined;
+          const statusCode = disconnectError?.output?.statusCode;
           const loggedOut = statusCode === DisconnectReason.loggedOut;
+          logger.warn(
+            `Baileys disconnected session=${whatsapp.id} status=${statusCode ?? "unknown"} reason=${disconnectError?.message ?? "unknown"} class=${disconnectError?.data?.attrs?.class ?? "unknown"}`
+          );
 
           await fresh.update({
             status: loggedOut ? "DISCONNECTED" : "TIMEOUT",

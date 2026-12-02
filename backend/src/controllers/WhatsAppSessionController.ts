@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../helpers/assertSupportedChannel";
 import { Request, Response } from "express";
 import {
   apagarPastaSessaoBaileys,
@@ -11,7 +12,6 @@ import UpdateWhatsAppService from "../services/WhatsappService/UpdateWhatsAppSer
 import { setValue } from "../libs/redisClient";
 import { logger } from "../utils/logger";
 import { getTbot, removeTbot } from "../libs/tbot";
-import { getInstaBot, removeInstaBot } from "../libs/InstaBot";
 import AppError from "../errors/AppError";
 import { getIO } from "../libs/socket";
 
@@ -24,6 +24,7 @@ const store = async (req: Request, res: Response): Promise<Response> => {
     isInternal: true
   });
 
+  assertSupportedChannel(whatsapp.type);
   StartWhatsAppSession(whatsapp);
 
   return res.status(200).json({ message: "Starting session." });
@@ -33,6 +34,9 @@ const update = async (req: Request, res: Response): Promise<Response> => {
   const { whatsappId } = req.params;
   const { isQrcode } = req.body;
   const { tenantId } = req.user;
+
+  const current = await ShowWhatsAppService({ id: whatsappId, tenantId });
+  assertSupportedChannel(current.type);
 
   if (isQrcode) {
     await apagarPastaSessaoBaileys(whatsappId);
@@ -44,6 +48,7 @@ const update = async (req: Request, res: Response): Promise<Response> => {
     tenantId
   });
 
+  assertSupportedChannel(whatsapp.type);
   StartWhatsAppSession(whatsapp);
   return res.status(200).json({ message: "Starting session." });
 };
@@ -76,11 +81,6 @@ const remove = async (req: Request, res: Response): Promise<Response> => {
       removeTbot(channel.id);
     }
 
-    if (channel.type === "instagram") {
-      const instaBot = getInstaBot(channel.id);
-      await instaBot.destroy();
-      removeInstaBot(channel);
-    }
 
     await channel.update({
       status: "DISCONNECTED",

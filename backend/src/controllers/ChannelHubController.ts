@@ -1,3 +1,4 @@
+import { isRemovedChannel } from "../helpers/assertSupportedChannel";
 import { Request, Response } from "express";
 import CreateChannelsService from "../services/WbotNotificame/CreateChannelsService";
 import { getIO } from "../libs/socket";
@@ -56,7 +57,7 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
 
   try {
     const channels = await ListChannels(tenantId.toString());
-    return res.status(200).json(channels);
+    return res.status(200).json(channels.filter(channel => !isRemovedChannel(channel.channel)));
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }

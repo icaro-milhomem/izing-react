@@ -17,7 +17,7 @@ import User from "./User";
 import Queue from "./Queue";
 
 @Table
-class LogTicket extends Model<LogTicket> {
+class LogTicket extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

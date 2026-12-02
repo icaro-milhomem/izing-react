@@ -17,7 +17,7 @@ import User from "./User";
 import Tenant from "./Tenant";
 
 @Table({ freezeTableName: true })
-class ChatFlow extends Model<ChatFlow> {
+class ChatFlow extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

@@ -63,7 +63,7 @@ export function shouldNotifyInternalMessage(
   if (!senderId || !receiverId || !currentUserId) return false
   if (receiverId !== currentUserId) return false
   if (senderId === currentUserId) return false
-  if (isViewingInternalChat(senderId)) return false
+  if (isAppTabActive() && isViewingInternalChat(senderId)) return false
   return true
 }
 
@@ -136,41 +136,17 @@ export function getBrowserNotificationBlockReason(): string | null {
   return null
 }
 
-async function showBrowserNotification(
+export async function showBrowserNotification(
   title: string,
   options: NotificationOptions,
   onClick?: () => void
 ) {
-  if (!canUseBrowserNotifications()) return false
-  if (Notification.permission === 'default') {
-    try {
-      await Notification.requestPermission()
-    } catch {
-      return false
-    }
-  }
-  if (Notification.permission !== 'granted') return false
+  if (!canUseBrowserNotifications() || Notification.permission !== 'granted') return false
 
   const icon =
     options.icon && String(options.icon).startsWith('https://')
       ? String(options.icon)
       : `${window.location.origin}/favicon.svg`
-
-  try {
-    if ('serviceWorker' in navigator) {
-      const registration = await navigator.serviceWorker.ready
-      if (registration?.showNotification) {
-        await registration.showNotification(title, {
-          ...options,
-          icon,
-          badge: `${window.location.origin}/favicon.svg`
-        } as NotificationOptions)
-        return true
-      }
-    }
-  } catch {
-    /* fallback below */
-  }
 
   try {
     const notification = new Notification(title, { ...options, icon })
@@ -182,12 +158,25 @@ async function showBrowserNotification(
     setTimeout(() => notification.close(), 10000)
     return true
   } catch {
+    // Some browsers only support persistent notifications from a service worker.
+  }
+
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration()
+    if (!registration?.active) return false
+    await registration.showNotification(title, {
+      ...options,
+      icon,
+      badge: `${window.location.origin}/favicon.svg`
+    })
+    return true
+  } catch {
     return false
   }
 }
 
 function isAppTabActive(): boolean {
-  return document.visibilityState === 'visible'
+  return document.visibilityState === 'visible' && document.hasFocus()
 }
 
 function resolveNotifier(notifier?: InAppNotifier): InAppNotifier | null {
@@ -214,12 +203,13 @@ async function deliverNotification(
   const onOpen = options.onOpen
   const showInApp = options.showInApp !== false
 
-  if (showInApp && notifier) {
+  const active = isAppTabActive()
+  if (showInApp && notifier && active) {
     showInAppNotification(notifier, title, body, onOpen)
   }
 
-  if (!isAppTabActive() && canUseBrowserNotifications()) {
-    await showBrowserNotification(
+  if (!active) {
+    const shown = await showBrowserNotification(
       title,
       {
         body,
@@ -228,6 +218,9 @@ async function deliverNotification(
       },
       onOpen
     )
+    if (!shown && showInApp && notifier) {
+      showInAppNotification(notifier, title, body, onOpen)
+    }
   }
 }
 export function showInAppNotification(

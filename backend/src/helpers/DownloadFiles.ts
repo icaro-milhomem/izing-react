@@ -15,7 +15,9 @@ export const downloadFiles = async (url: string) => {
     if (url.includes('com/ig_messaging_cdn')) {
       const { fileTypeFromBuffer } = await (eval(
         'import("file-type")'
-      ) as Promise<typeof import("file-type")>);
+      ) as Promise<{
+        fileTypeFromBuffer: (buffer: Uint8Array) => Promise<{ ext: string; mime: string } | undefined>;
+      }>);
 
       const fileTypeResult = await fileTypeFromBuffer(data);
 

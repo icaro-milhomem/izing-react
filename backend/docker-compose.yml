@@ -2,43 +2,43 @@
 # Backend roda fora do Docker — veja docker-compose.infra.yml na raiz do repositório.
 #
 # Uso legado (equivalente):
-#   docker compose up -d
+#   docker compose --env-file .env up -d
 
 services:
   redis:
     container_name: redis-izing
-    image: redis:alpine
+    image: redis:8-alpine
     restart: always
-    command: redis-server --appendonly yes --requirepass "123@mudar"
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${IO_REDIS_PASSWORD:?Defina IO_REDIS_PASSWORD no arquivo de ambiente}"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - "../.data/redis:/data"
 
   postgres:
-    image: postgres:14
+    image: postgres:16-alpine
     restart: always
     container_name: postgresql
     environment:
       POSTGRES_USER: izing
-      POSTGRES_PASSWORD: "123@mudar"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo de ambiente}"
       POSTGRES_DB: postgres
       TZ: America/Sao_Paulo
     volumes:
       - "../.data/pg:/var/lib/postgresql/data"
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
   rabbitmq:
-    image: rabbitmq:3-management-alpine
+    image: rabbitmq:4.4-management-alpine
     hostname: rabbitmq
     container_name: rabbitmq
     restart: always
     environment:
       RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: "123@mudar"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS no arquivo de ambiente}"
     volumes:
       - "../.data/rabbitmq:/var/lib/rabbitmq"
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"

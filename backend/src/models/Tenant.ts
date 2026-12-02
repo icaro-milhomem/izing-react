@@ -13,7 +13,7 @@ import {
 import User from "./User";
 
 @Table
-class Tenant extends Model<Tenant> {
+class Tenant extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

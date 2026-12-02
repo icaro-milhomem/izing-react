@@ -440,14 +440,6 @@ export function ContatosPage() {
                           <ChannelLogo channel="whatsapp" size={20} />
                         </ActionIconButton>
                       )}
-                      {contact.instagramPK != null && Number(contact.instagramPK) > 0 && (
-                        <ActionIconButton
-                          title="Conversar no Instagram"
-                          onClick={() => setStartTicket({ contact, channel: 'instagram' })}
-                        >
-                          <ChannelLogo channel="instagram" size={20} />
-                        </ActionIconButton>
-                      )}
                       {contact.telegramId && (
                         <ActionIconButton
                           title="Conversar no Telegram"

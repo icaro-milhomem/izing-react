@@ -2,4 +2,4 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT/frontend-react"
-exec npx --yes serve -s dist -l "${FRONTEND_PORT:-4444}"
+exec "$ROOT/frontend-react/node_modules/.bin/serve" -s dist -l "tcp://127.0.0.1:${FRONTEND_PORT:-4444}"

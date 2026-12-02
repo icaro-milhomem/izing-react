@@ -1,5 +1,6 @@
 import { Server as SocketIO } from "socket.io";
-import socketRedis from "socket.io-redis";
+import { createAdapter } from "@socket.io/redis-adapter";
+import Redis from "ioredis";
 import { Server } from "http";
 import AppError from "../errors/AppError";
 import decodeTokenSocket from "./decodeTokenSocket";
@@ -12,8 +13,10 @@ let io: SocketIO;
 export const initIO = (httpServer: Server): SocketIO => {
   io = new SocketIO(httpServer, {
     cors: {
-      origin: "*"
+      origin: process.env.FRONTEND_URL || "http://localhost:5173",
+      credentials: true
     },
+    allowEIO3: true,
     pingTimeout: 180000,
     pingInterval: 60000
   });
@@ -25,9 +28,11 @@ export const initIO = (httpServer: Server): SocketIO => {
     password: process.env.IO_REDIS_PASSWORD
   };
 
-  // apresentando problema na assinatura
-  const redis = socketRedis as any;
-  io.adapter(redis(connRedis));
+  const pubClient = new Redis(connRedis);
+  const subClient = pubClient.duplicate();
+  pubClient.on("error", error => logger.error("Socket Redis publisher: %s", error.message));
+  subClient.on("error", error => logger.error("Socket Redis subscriber: %s", error.message));
+  io.adapter(createAdapter(pubClient, subClient));
 
   io.use(async (socket, next) => {
     try {
@@ -76,7 +81,7 @@ export const initIO = (httpServer: Server): SocketIO => {
     if (tenantId) {
       logger.info({
         message: "Client connected in tenant",
-        data: socket.handshake.auth
+        data: { userId: socket.handshake.auth.id, tenantId }
       });
 
       // create room to tenant

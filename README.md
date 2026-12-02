@@ -17,10 +17,12 @@ Plataforma de atendimento multicanal (WhatsApp, Hub, campanhas, chat interno, et
 PostgreSQL, Redis e RabbitMQ rodam em Docker. Backend e frontend rodam nativamente (PM2/Node).
 
 ```bash
-docker compose -f docker-compose.infra.yml up -d
+docker compose --env-file backend/.env -f docker-compose.infra.yml up -d
 ```
 
-Credenciais padrão: Postgres `izing` / `123@mudar`, Redis senha `123@mudar`, RabbitMQ `admin` / `123@mudar`.
+Configure senhas únicas em `backend/.env` para `POSTGRES_PASSWORD`, `IO_REDIS_PASSWORD` e `RABBITMQ_DEFAULT_PASS`. As portas da infraestrutura ficam disponíveis apenas em localhost; painéis administrativos devem ser acessados por túnel SSH.
+
+As imagens configuradas usam PostgreSQL 16 e RabbitMQ 4.4. Em instalações existentes, valide a versão e o caminho dos dados antes de executar o Compose; a troca de imagem não substitui uma migração de versão principal.
 
 Ver guias completos em `docs/INSTALL_VPS_UBUNTU_20_22.md` e `docs/INSTALL_LOCALHOST_WINDOWS.md`.
 

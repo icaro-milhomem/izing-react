@@ -14,7 +14,7 @@ import Contact from "./Contact";
 import Ticket from "./Ticket";
 
 @Table({ freezeTableName: true })
-class AutoReplyLogs extends Model<AutoReplyLogs> {
+class AutoReplyLogs extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

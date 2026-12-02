@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../../helpers/assertSupportedChannel";
 import Whatsapp from "../../models/Whatsapp";
 
 import socketEmit from "../../helpers/socketEmit";
@@ -85,6 +86,9 @@ const HubMessageListener = async (
   whatsapp: Whatsapp,
   medias: Express.Multer.File[]
 ) => {
+  assertSupportedChannel(whatsapp.type);
+  assertSupportedChannel(message.channel);
+  assertSupportedChannel(message.message?.channel);
   logger.info("HubMessageListener " + JSON.stringify(message));
 
 

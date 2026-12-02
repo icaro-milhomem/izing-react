@@ -2,7 +2,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import {
-  each,
   sortBy,
   fromPairs,
   map,
@@ -33,11 +32,11 @@ export const _sendToSelf = (
   method: any,
   data: any
 ) => {
-  each(io.sockets.sockets, socket => {
+  for (const socket of io.sockets.sockets.values()) {
     if (socket.id === socketId) {
       socket.emit(method, data);
     }
-  });
+  }
 };
 
 export const sendToAllConnectedClients = (
@@ -74,10 +73,11 @@ export const sendToUser = (
 
   if (isNull(userOnline)) return true;
 
+  const connectedSockets = socketList instanceof Map ? Object.fromEntries(socketList) : socketList;
   forEach(userOnline?.sockets, socket => {
-    const o = findKey(socketList, { id: socket });
+    const o = findKey(connectedSockets, { id: socket });
     if (o) {
-      const i = o ? socketList[o] : null;
+      const i = connectedSockets[o];
       if (isUndefined(i)) return true;
       i.emit(method, data);
     }
@@ -90,15 +90,15 @@ export const sendToAllExcept = (
   method: any,
   data: any
 ) => {
-  each(io.sockets.sockets, socket => {
+  for (const socket of io.sockets.sockets.values()) {
     if (socket.id !== exceptSocketId) {
       socket.emit(method, data);
     }
-  });
+  }
 };
 
 export const disconnectAllClients = (io: any) => {
-  Object.keys(io.sockets.sockets).forEach(sock => {
-    io.sockets.sockets[sock].disconnect(true);
+  io.sockets.sockets.forEach((socket: Socket) => {
+    socket.disconnect(true);
   });
 };

@@ -13,7 +13,7 @@ import User from "./User";
 import Queue from "./Queue";
 
 @Table({ freezeTableName: true })
-class UsersQueues extends Model<UsersQueues> {
+class UsersQueues extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

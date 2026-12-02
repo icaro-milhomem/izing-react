@@ -26,7 +26,7 @@ import ContactTag from "./ContactTag";
 import User from "./User";
 
 @Table
-class Contact extends Model<Contact> {
+class Contact extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

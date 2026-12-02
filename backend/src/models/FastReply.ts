@@ -14,7 +14,7 @@ import Tenant from "./Tenant";
 import User from "./User";
 
 @Table({ freezeTableName: true })
-class FastReply extends Model<FastReply> {
+class FastReply extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

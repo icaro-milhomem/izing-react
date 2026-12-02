@@ -1,55 +1,21 @@
-import { Suspense, useState } from 'react'
-import { Outlet } from 'react-router-dom'
-import { Box, IconButton, Toolbar } from '@mui/material'
-import { Menu } from 'lucide-react'
-import { SidebarNav, DRAWER_WIDTH } from '@/components/SidebarNav'
+import { Suspense } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { Box } from '@mui/material'
+import { WorkspaceHeader } from '@/components/layout/WorkspaceHeader'
 import { PageLoader } from '@/components/PageLoader'
+import { NotificationPermissionBanner } from '@/components/layout/NotificationPermissionBanner'
 import { useAuthStore } from '@/store/authStore'
 
 export function AtendimentoLayout() {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const user = useAuthStore(s => s.user)
-  const profile = user?.profile || localStorage.getItem('profile')
+  const isContacts = useLocation().pathname === '/atendimento/contatos'
+  const profile = useAuthStore(state => state.user?.profile) || localStorage.getItem('profile')
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden', bgcolor: 'background.default' }}>
-      <SidebarNav
-        profile={profile}
-        mobileOpen={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-      />
-
-      <Box
-        component="main"
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden'
-        }}
-      >
-        <Toolbar
-          variant="dense"
-          sx={{
-            display: { xs: 'flex', md: 'none' },
-            minHeight: 48,
-            borderBottom: 1,
-            borderColor: 'divider',
-            bgcolor: 'background.paper'
-          }}
-        >
-          <IconButton edge="start" onClick={() => setMobileOpen(true)} aria-label="Menu">
-            <Menu size={22} strokeWidth={2} />
-          </IconButton>
-        </Toolbar>
-
-        <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-          <Suspense fallback={<PageLoader />}>
-            <Outlet />
-          </Suspense>
-        </Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100dvh', overflow: 'hidden', bgcolor: 'background.default' }}>
+      <WorkspaceHeader />
+      <NotificationPermissionBanner profile={profile} />
+      <Box component="main" sx={{ flex: 1, minHeight: 0, overflow: isContacts ? 'auto' : 'hidden', p: isContacts ? { xs: 2, md: 3 } : 0 }}>
+        <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
       </Box>
     </Box>
   )

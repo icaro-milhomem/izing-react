@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../../helpers/assertSupportedChannel";
 require("dotenv").config();
 import { Client, TextContent } from "notificamehubsdk";
 import Contact from "../../models/Contact";
@@ -42,6 +43,9 @@ export const SendTextMessageService = async (
     });
     whatsapp = channel
   }
+
+  assertSupportedChannel(whatsapp.type);
+  assertSupportedChannel(ticket?.channel);
 
   const notificameHubToken = await showHubToken(
     whatsapp.tenantId.toString()

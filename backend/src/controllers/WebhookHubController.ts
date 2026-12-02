@@ -1,3 +1,4 @@
+import { isRemovedChannel } from "../helpers/assertSupportedChannel";
 import { Request, Response } from "express";
 import Whatsapp from "../models/Whatsapp";
 import HubMessageListener from "../services/WbotNotificame/HubMessageListener";
@@ -15,7 +16,7 @@ export const listen = async (
     where: { number: number }
   });
 
-  if (!whatsapp) {
+  if (!whatsapp || isRemovedChannel(whatsapp.type)) {
     return res.status(404).json({ message: "Whatsapp channel not found" });
   }
 

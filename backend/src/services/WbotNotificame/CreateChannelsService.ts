@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../../helpers/assertSupportedChannel";
 import Tenant from "../../models/Tenant";
 import AppError from "../../errors/AppError";
 import Whatsapp from "../../models/Whatsapp";
@@ -17,6 +18,7 @@ const CreateChannelsService = async ({
   tenantId,
   channels = []
 }: Request): Promise<Response> => {
+  channels.forEach(channel => assertSupportedChannel(channel.type));
   const tenant = await Tenant.findOne({
     where: {
       id: tenantId
@@ -41,7 +43,7 @@ const CreateChannelsService = async ({
     };
   });
 
-  const whatsapps = await Whatsapp.bulkCreate(channels, {
+  const whatsapps = await Whatsapp.bulkCreate(channels.map(value => ({ ...value })), {
     ignoreDuplicates: true
   });
 

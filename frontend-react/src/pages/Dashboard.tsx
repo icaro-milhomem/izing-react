@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { format, subDays } from 'date-fns'
 import {
@@ -20,6 +21,7 @@ import {
   TableRow,
   TextField,
   Typography,
+  LinearProgress,
   CircularProgress
 } from '@mui/material'
 import {
@@ -30,10 +32,10 @@ import {
   Timer,
   Hourglass,
   RefreshCw,
-  Calendar
+  Calendar,
+  ArrowUpRight
 } from 'lucide-react'
 import { alpha, useTheme, type Theme } from '@mui/material/styles'
-import { PageHeader } from '@/components/PageHeader'
 import Chart from 'react-apexcharts'
 import type { ApexOptions } from 'apexcharts'
 import { listQueues } from '@/api/queues'
@@ -138,38 +140,43 @@ function MetricCard({
   const resolvedColor = resolvePaletteColor(theme, color)
 
   return (
-    <Card sx={{ minWidth: 168, flex: '1 1 168px', overflow: 'hidden', position: 'relative' }}>
-      <Box
-        sx={{
-          position: 'absolute',
-          top: -24,
-          right: -24,
-          width: 88,
-          height: 88,
-          borderRadius: '50%',
-          bgcolor: alpha(resolvedColor, 0.08)
-        }}
-      />
-      <CardContent>
-        <Box
-          sx={{
-            width: 44,
-            height: 44,
-            borderRadius: 3,
-            display: 'grid',
-            placeItems: 'center',
-            mb: 2,
-            bgcolor: alpha(resolvedColor, 0.12),
-            color: resolvedColor,
-            border: `1px solid ${alpha(resolvedColor, 0.18)}`
-          }}
-        >
-          {icon}
-        </Box>
-        <Typography variant="h4" sx={{ fontWeight: 800, color: resolvedColor, lineHeight: 1.1 }}>{display}</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{label}</Typography>
-      </CardContent>
-    </Card>
+    <Box sx={{ minWidth: 0, p: { xs: 1.5, md: 2 }, bgcolor: 'background.paper' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.secondary' }}>
+        <Box sx={{ display: 'flex', color: resolvedColor }}>{icon}</Box>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>{label}</Typography>
+      </Box>
+      <Typography variant="h4" sx={{ fontWeight: 750, fontVariantNumeric: 'tabular-nums' }}>{display}</Typography>
+    </Box>
+  )
+}
+
+function Distribution({ title, rows }: { title: string; rows: { label: string; qtd: number }[] }) {
+  const sorted = rows
+    .map(({ label, qtd }) => ({ label, count: Number(qtd) || 0 }))
+    .sort((a, b) => b.count - a.count)
+  const total = sorted.reduce((sum, row) => sum + row.count, 0)
+
+  return (
+    <Box>
+      <Typography component="h3" variant="subtitle1" sx={{ mb: 1.5 }}>{title}</Typography>
+      {sorted.length === 0 && <Typography variant="body2" color="text.secondary">Sem dados no período</Typography>}
+      <Box sx={{ display: 'grid', gap: 1.5, maxHeight: 220, overflowY: 'auto' }}>
+        {sorted.map(({ label, count }) => (
+          <Box key={label}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.5 }}>
+              <Typography variant="body2">{label || 'Não informado'}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>{count}</Typography>
+            </Box>
+            <LinearProgress
+              aria-label={label || 'Não informado'}
+              variant="determinate"
+              value={total > 0 ? (count / total) * 100 : 0}
+              sx={{ height: 5, borderRadius: '4px' }}
+            />
+          </Box>
+        ))}
+      </Box>
+    </Box>
   )
 }
 
@@ -256,12 +263,12 @@ export function DashboardPage() {
   const channelEvolutionChart = useMemo(() => groupChannelEvolution(channelEvolution), [channelEvolution])
   const chartBase = useApexChartBaseOptions()
 
-  const pieOptions: ApexOptions = { ...chartBase, labels: queueData.map(q => q.label), legend: { ...chartBase.legend, position: 'bottom' } }
-  const channelOptions: ApexOptions = { ...chartBase, labels: channelData.map(c => c.label), legend: { ...chartBase.legend, position: 'bottom' } }
   const lineOptions: ApexOptions = {
     ...chartBase,
     xaxis: { ...chartBase.xaxis, categories: evolution.map(e => e.dt_referencia || e.label || '') },
-    stroke: { curve: 'smooth' }
+    stroke: { curve: 'smooth', width: 3 },
+    colors: [colors.primary],
+    noData: { text: 'Sem dados no período' }
   }
   const channelLineOptions: ApexOptions = {
     ...chartBase,
@@ -275,95 +282,102 @@ export function DashboardPage() {
 
   return (
     <Box>
-      <PageHeader
-        title="Dashboard"
-        subtitle="Visão geral dos atendimentos e performance da equipe"
-      />
+      <Box sx={{
+        display: 'flex', alignItems: { xs: 'flex-start', sm: 'flex-end' },
+        justifyContent: 'space-between', gap: 2, flexWrap: 'wrap',
+        mb: 2, p: { xs: 2.5, md: 4 }, borderRadius: '12px',
+        color: 'text.primary',
+        bgcolor: theme => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.16 : 0.09),
+        border: '1px solid',
+        borderColor: theme => alpha(theme.palette.primary.main, 0.22)
+      }}>
+        <Box>
+          <Typography component="h1" variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>Visão geral</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Volume de atendimentos e desempenho da equipe
+          </Typography>
+        </Box>
+        <Button component={Link} to="/atendimento" variant="contained" endIcon={<ArrowUpRight size={17} />}>
+          Abrir caixa de entrada
+        </Button>
+      </Box>
 
-      <Card sx={{ mb: 3 }}>
-        <CardContent sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-          <TextField
-            type="date"
-            label="Início"
-            size="small"
-            slotProps={{
-              inputLabel: { shrink: true },
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Calendar size={16} strokeWidth={2} />
-                  </InputAdornment>
-                )
-              }
-            }}
-            value={startDate}
-            onChange={e => setStartDate(e.target.value)}
-          />
-          <TextField
-            type="date"
-            label="Fim"
-            size="small"
-            slotProps={{
-              inputLabel: { shrink: true },
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Calendar size={16} strokeWidth={2} />
-                  </InputAdornment>
-                )
-              }
-            }}
-            value={endDate}
-            onChange={e => setEndDate(e.target.value)}
-          />
-          <Button variant="outlined" onClick={setToday}>Hoje</Button>
-          <FormControl size="small" sx={{ minWidth: 200 }}>
-            <InputLabel>Filas</InputLabel>
-            <Select multiple label="Filas" value={queuesIds} onChange={e => setQueuesIds(e.target.value as number[])}>
-              {filas.map(f => (
-                <MenuItem key={f.id} value={f.id}>{f.queue}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <Button variant="contained" startIcon={<RefreshCw size={18} strokeWidth={2.25} />} onClick={refreshAll}>
-            Atualizar
-          </Button>
-        </CardContent>
-      </Card>
+      <Paper variant="outlined" sx={{ mb: 2, borderRadius: '12px', p: 1.5, display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+        <TextField
+          type="date"
+          label="Início"
+          size="small"
+          slotProps={{
+            inputLabel: { shrink: true },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Calendar size={16} strokeWidth={2} />
+                </InputAdornment>
+              )
+            }
+          }}
+          value={startDate}
+          onChange={e => setStartDate(e.target.value)}
+        />
+        <TextField
+          type="date"
+          label="Fim"
+          size="small"
+          slotProps={{
+            inputLabel: { shrink: true },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Calendar size={16} strokeWidth={2} />
+                </InputAdornment>
+              )
+            }
+          }}
+          value={endDate}
+          onChange={e => setEndDate(e.target.value)}
+        />
+        <Button variant="outlined" onClick={setToday}>Hoje</Button>
+        <FormControl size="small" sx={{ minWidth: 200 }}>
+          <InputLabel>Filas</InputLabel>
+          <Select multiple label="Filas" value={queuesIds} onChange={e => setQueuesIds(e.target.value as number[])}>
+            {filas.map(f => (
+              <MenuItem key={f.id} value={f.id}>{f.queue}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        <Button variant="contained" startIcon={<RefreshCw size={18} strokeWidth={2.25} />} onClick={refreshAll}>
+          Atualizar
+        </Button>
+      </Paper>
 
       {loadingTimes ? (
         <CircularProgress />
       ) : (
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+        <Paper variant="outlined" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(6, minmax(0, 1fr))' }, gap: '1px', bgcolor: 'divider', overflow: 'hidden', borderRadius: '12px', mb: 2 }}>
           <MetricCard label="Total Atendimentos" value={formatMetric(times?.qtd_total_atendimentos)} color="primary.main" icon={<Headphones size={20} strokeWidth={2.25} />} />
-          <MetricCard label="Ativo" value={formatMetric(times?.qtd_demanda_ativa)} color="success.main" icon={<PhoneOutgoing size={20} strokeWidth={2.25} />} />
-          <MetricCard label="Receptivo" value={formatMetric(times?.qtd_demanda_receptiva)} color="info.main" icon={<PhoneIncoming size={20} strokeWidth={2.25} />} />
+          <MetricCard label="Iniciados pela equipe" value={formatMetric(times?.qtd_demanda_ativa)} color="success.main" icon={<PhoneOutgoing size={20} strokeWidth={2.25} />} />
+          <MetricCard label="Recebidos" value={formatMetric(times?.qtd_demanda_receptiva)} color="info.main" icon={<PhoneIncoming size={20} strokeWidth={2.25} />} />
           <MetricCard label="Novos Contatos" value={formatMetric(times?.new_contacts)} color="warning.main" icon={<UserPlus size={20} strokeWidth={2.25} />} />
-          <MetricCard label="TMA (min)" value={tmaMinutes} color={colors.primary} icon={<Timer size={20} strokeWidth={2.25} />} />
-          <MetricCard label="TME" value={tmeFormatted} color={colors.accent} icon={<Hourglass size={20} strokeWidth={2.25} />} />
-        </Box>
+          <MetricCard label="Tempo médio de atendimento (min)" value={tmaMinutes} color={colors.primary} icon={<Timer size={20} strokeWidth={2.25} />} />
+          <MetricCard label="Tempo médio de espera" value={tmeFormatted} color={colors.accent} icon={<Hourglass size={20} strokeWidth={2.25} />} />
+        </Paper>
       )}
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mb: 3 }}>
-        <Card>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(240px, 1fr)' }, gap: 2, mb: 3 }}>
+        <Card sx={{ minWidth: 0 }}>
           <CardContent>
-            <Typography variant="h6" sx={{ mb: 2 }}>Atendimentos por Fila</Typography>
-            <Chart type="donut" height={300} options={pieOptions} series={queueData.map(q => Number(q.qtd))} />
+            <Typography component="h2" variant="h6" sx={{ mb: 1 }}>Atendimentos ao longo do período</Typography>
+            <Chart type="area" height={300} options={lineOptions} series={evolution.length ? [{ name: 'Atendimentos', data: evolution.map(e => Number(e.qtd)) }] : []} />
           </CardContent>
         </Card>
         <Card>
-          <CardContent>
-            <Typography variant="h6" sx={{ mb: 2 }}>Atendimentos por Canal</Typography>
-            <Chart type="pie" height={300} options={channelOptions} series={channelData.map(c => Number(c.qtd))} />
+          <CardContent sx={{ display: 'grid', gap: 3 }}>
+            <Distribution title="Por fila" rows={queueData} />
+            <Distribution title="Por canal" rows={channelData} />
           </CardContent>
         </Card>
-        <Card sx={{ gridColumn: { md: '1 / -1' } }}>
-          <CardContent>
-            <Typography variant="h6" sx={{ mb: 2 }}>Evolução no Período</Typography>
-            <Chart type="area" height={320} options={lineOptions} series={[{ name: 'Atendimentos', data: evolution.map(e => Number(e.qtd)) }]} />
-          </CardContent>
-        </Card>
-        <Card sx={{ gridColumn: { md: '1 / -1' } }}>
+        <Card sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
           <CardContent>
             <Typography variant="h6" sx={{ mb: 2 }}>Evolução por Canais</Typography>
             <Chart type="area" height={320} options={channelLineOptions} series={channelEvolutionChart.series} />

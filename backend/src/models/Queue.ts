@@ -14,7 +14,7 @@ import Tenant from "./Tenant";
 import User from "./User";
 
 @Table
-class Queue extends Model<Queue> {
+class Queue extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

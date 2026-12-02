@@ -16,7 +16,7 @@ import Tenant from "./Tenant";
 import Whatsapp from "./Whatsapp";
 
 // @Table({ freezeTableName: true })
-class ApiConfig extends Model<ApiConfig> {
+class ApiConfig extends Model {
   @PrimaryKey
   @Default(uuidV4)
   @Column(DataType.UUID)

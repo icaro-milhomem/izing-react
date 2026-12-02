@@ -258,7 +258,7 @@ export function ChatInput({
   const inputDisabled = disabled || sending
 
   return (
-    <Paper elevation={0} sx={{ borderTop: 1, borderColor: 'divider' }}>
+    <Paper elevation={0} sx={{ borderTop: 1, borderColor: 'divider', borderRadius: 0 }}>
       {recording && (
         <Box
           sx={{
@@ -367,7 +367,8 @@ export function ChatInput({
             <TextField
               fullWidth
               size="small"
-              placeholder="Digite / para mensagens rápidas..."
+              placeholder="Escreva uma mensagem…"
+              slotProps={{ htmlInput: { 'aria-label': 'Mensagem' } }}
               value={text}
               disabled={inputDisabled}
               onPaste={handlePaste}
@@ -390,6 +391,8 @@ export function ChatInput({
             />
             <ActionIconButton
               title="Enviar mensagem"
+              aria-label="Enviar mensagem"
+              sx={{ borderRadius: '10px', bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark', color: 'primary.contrastText' } }}
               onClick={handleSendText}
               disabled={inputDisabled || !text.trim()}
               active={Boolean(text.trim())}

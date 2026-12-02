@@ -36,7 +36,7 @@ const UpdateContactWalletsService = async ({
     });
   });
 
-  await ContactWallet.bulkCreate(contactWallets);
+  await ContactWallet.bulkCreate(contactWallets.map(value => ({ ...value })));
 
   const contact = await Contact.findOne({
     where: { id: contactId, tenantId },

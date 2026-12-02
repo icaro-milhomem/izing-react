@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../../helpers/assertSupportedChannel";
 import * as Yup from "yup";
 import { Op } from "sequelize";
 
@@ -40,6 +41,7 @@ const UpdateWhatsAppService = async ({
   whatsappId,
   tenantId
 }: Request): Promise<Response> => {
+  assertSupportedChannel(whatsappData.type);
   const schema = Yup.object().shape({
     name: Yup.string().min(2),
     isDefault: Yup.boolean()
@@ -86,6 +88,8 @@ const UpdateWhatsAppService = async ({
     if (!whatsapp) {
       throw new AppError("ERR_NO_WAPP_FOUND", 404);
     }
+
+    assertSupportedChannel(whatsapp.type);
 
     const data: WhatsappData = {
       name,

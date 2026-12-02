@@ -1,4 +1,3 @@
-import { getMessengerBot } from "../libs/messengerBot";
 import Message from "../models/Message";
 import Ticket from "../models/Ticket";
 import { logger } from "../utils/logger";
@@ -16,17 +15,6 @@ const SetTicketMessagesAsRead = async (ticket: Ticket): Promise<void> => {
   );
 
   await ticket.update({ unreadMessages: 0 });
-
-  try {
-    if (ticket.channel === "messenger") {
-      const messengerBot = getMessengerBot(ticket.whatsappId);
-      messengerBot.markSeen(ticket.contact.messengerId);
-    }
-  } catch (err) {
-    logger.warn(
-      `Could not mark messages as read. Maybe session disconnected? Err: ${err}`
-    );
-  }
 
   try {
     ticket.unreadMessages = 0;

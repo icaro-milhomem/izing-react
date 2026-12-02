@@ -90,7 +90,7 @@ const UpdateContactService = async ({
       });
     });
 
-    await ContactWallet.bulkCreate(contactWallets);
+    await ContactWallet.bulkCreate(contactWallets.map(value => ({ ...value })));
   }
 
   await contact.update({

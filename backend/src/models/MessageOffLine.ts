@@ -17,7 +17,7 @@ import Ticket from "./Ticket";
 import User from "./User";
 
 @Table({ freezeTableName: true })
-class MessagesOffLine extends Model<MessagesOffLine> {
+class MessagesOffLine extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

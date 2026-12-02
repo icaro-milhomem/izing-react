@@ -18,7 +18,7 @@ import Ticket from "./Ticket";
 import User from "./User";
 
 @Table
-class Message extends Model<Message> {
+class Message extends Model {
   @PrimaryKey
   @Default(uuidV4)
   @Column

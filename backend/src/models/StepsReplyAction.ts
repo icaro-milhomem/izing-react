@@ -16,7 +16,7 @@ import StepsReply from "./StepsReply";
 import Queue from "./Queue";
 
 @Table({ freezeTableName: true })
-class StepsReplyActions extends Model<StepsReplyActions> {
+class StepsReplyActions extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

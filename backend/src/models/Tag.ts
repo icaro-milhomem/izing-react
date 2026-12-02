@@ -14,7 +14,7 @@ import Tenant from "./Tenant";
 import User from "./User";
 
 @Table
-class Tags extends Model<Tags> {
+class Tags extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

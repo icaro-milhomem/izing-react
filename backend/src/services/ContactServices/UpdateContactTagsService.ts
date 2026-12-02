@@ -36,7 +36,7 @@ const UpdateContactService = async ({
     });
   });
 
-  await ContactTag.bulkCreate(contactTags);
+  await ContactTag.bulkCreate(contactTags.map(value => ({ ...value })));
 
   const contact = await Contact.findOne({
     where: { id: contactId, tenantId },

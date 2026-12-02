@@ -453,10 +453,8 @@ const onDisconnect = (socket: Socket) => {
 
     UpdateOnlineBubbles(socket);
 
-    if (reason === "transport error") {
-      reason = "client terminated";
-    }
-    logger.debug(`User disconnected (${reason}): ${user.name} - ${socket.id}`);
+    const disconnectReason = reason === "transport error" ? "client terminated" : reason;
+    logger.debug(`User disconnected (${disconnectReason}): ${user.name} - ${socket.id}`);
   });
 };
 

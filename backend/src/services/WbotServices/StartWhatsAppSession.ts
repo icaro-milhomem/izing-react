@@ -1,3 +1,4 @@
+import assertSupportedChannel from "../../helpers/assertSupportedChannel";
 import {
   getBaileys,
   initBaileys,
@@ -6,14 +7,13 @@ import {
 import Whatsapp from "../../models/Whatsapp";
 import { getIO } from "../../libs/socket";
 import { logger } from "../../utils/logger";
-import { StartInstaBotSession } from "../InstagramBotServices/StartInstaBotSession";
 import { StartTbotSession } from "../TbotServices/StartTbotSession";
 import { StartWaba360 } from "../WABA360/StartWaba360";
-import { StartMessengerBot } from "../MessengerChannelServices/StartMessengerBot";
 
 export const StartWhatsAppSession = async (
   whatsapp: Whatsapp
 ): Promise<void> => {
+  assertSupportedChannel(whatsapp.type);
   try {
     const sock = getBaileys(whatsapp.id);
     if (sock.isOpen) {
@@ -59,13 +59,7 @@ export const StartWhatsAppSession = async (
       StartTbotSession(fresh);
     }
 
-    if (fresh.type === "instagram") {
-      StartInstaBotSession(fresh);
-    }
 
-    if (fresh.type === "messenger") {
-      StartMessengerBot(fresh);
-    }
 
     if (fresh.type === "waba") {
       if (fresh.wabaBSP === "360") {

@@ -29,7 +29,7 @@ import MessagesOffLine from "./MessageOffLine";
 import ChatFlow from "./ChatFlow";
 
 @Table
-class Ticket extends Model<Ticket> {
+class Ticket extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

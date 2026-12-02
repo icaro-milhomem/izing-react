@@ -24,7 +24,7 @@ import Tenant from "./Tenant";
 import Contact from "./Contact";
 
 @Table
-class User extends Model<User> {
+class User extends Model {
   @PrimaryKey
   @AutoIncrement
   @Column

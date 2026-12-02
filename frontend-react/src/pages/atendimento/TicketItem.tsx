@@ -90,12 +90,14 @@ export function TicketItem({
       sx={{
         position: 'relative',
         borderLeft: `3px solid ${statusColor}`,
-        borderRadius: 2.5,
+        borderRadius: '10px',
+        borderBottom: '1px solid',
+        borderBottomColor: 'divider',
         mb: 0.75,
         mx: 1,
         alignItems: 'flex-start',
         pr: isPending && !bulkSelect ? 6 : 2,
-        bgcolor: isActive ? alpha(theme.palette.primary.main, 0.08) : alpha(statusColor, 0.04),
+        bgcolor: isActive ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
         transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
         '&:hover': {
           bgcolor: isActive ? alpha(theme.palette.primary.main, 0.12) : alpha(statusColor, 0.08)
@@ -114,7 +116,7 @@ export function TicketItem({
           sx={{ mt: 0.75, mr: 0.5, p: 0.5 }}
         />
       )}
-      <ListItemAvatar sx={{ minWidth: 56 }}>
+      <ListItemAvatar sx={{ minWidth: 48 }}>
         {isPending && onAccept ? (
           <Tooltip title="Atender">
             <span>
