@@ -18,6 +18,7 @@ import { logger } from "../utils/logger";
 import HandleBaileysMessage from "../services/WbotServices/helpers/HandleBaileysMessage";
 import HandleBaileysAck from "../services/WbotServices/helpers/HandleBaileysAck";
 import VerifyCallBaileys from "../services/WbotServices/VerifyCallBaileys";
+import { refreshRecentContactProfilePics } from "../services/WbotServices/RefreshContactProfilePic";
 
 interface Session extends WASocket {
   id: number;
@@ -254,6 +255,7 @@ export const initBaileys = async (whatsapp: Whatsapp): Promise<Session> => {
 
           emitSessionUpdate(fresh);
           emitSessionUpdate(fresh, "readySession");
+          void refreshRecentContactProfilePics(fresh.tenantId, whatsapp.id);
         }
 
         if (update.connection === "close") {

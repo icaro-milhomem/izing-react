@@ -308,7 +308,8 @@ const HandleBaileysMessage = async (
         (rawMessage.key as { remoteJidAlt?: string }).remoteJidAlt,
         pushName,
         tenantId,
-        Boolean(isGroup)
+        Boolean(isGroup),
+        whatsapp.id
       );
 
       const ticket = await FindOrCreateTicketService({

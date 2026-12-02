@@ -2,6 +2,7 @@ import { Sequelize, Op, QueryTypes } from "sequelize";
 import Contact from "../../models/Contact";
 import { logger } from "../../utils/logger";
 import sequelize from "../../database";
+import refreshContactProfilePics from "../WbotServices/RefreshContactProfilePic";
 
 interface Request {
   searchParam?: string;
@@ -49,6 +50,8 @@ const ListContactsService = async ({
       "Contact"."number",
       "Contact"."email",
       "Contact"."profilePicUrl",
+      "Contact"."lid",
+      "Contact"."remoteJid",
       "Contact"."pushname",
       "Contact"."telegramId",
       "Contact"."messengerId",
@@ -80,6 +83,8 @@ const ListContactsService = async ({
 
   const count = (data && data[0]?.count) || 0;
   const hasMore = count > offset + contacts.length;
+
+  void refreshContactProfilePics(contacts, tenantId);
 
   return {
     contacts,

@@ -5,7 +5,8 @@ import {
 } from "@whiskeysockets/baileys";
 import Contact from "../../../models/Contact";
 import CreateOrUpdateContactService from "../../ContactServices/CreateOrUpdateContactService";
-import { isLikelyLid, isLikelyPhone } from "../../../helpers/contactJidUtils";
+import refreshContactProfilePics from "../RefreshContactProfilePic";
+import { isLikelyPhone } from "../../../helpers/contactJidUtils";
 
 const digitsOnly = (value: string): string =>
   String(value || "").replace(/\D/g, "");
@@ -31,7 +32,8 @@ const VerifyContactBaileys = async (
   remoteJidAlt: string | undefined,
   name: string,
   tenantId: string | number,
-  isGroup: boolean
+  isGroup: boolean,
+  whatsappId?: number
 ): Promise<Contact> => {
   const normalizedJid = normalizeJid(remoteJid);
   const normalizedAlt = normalizeJid(remoteJidAlt);
@@ -54,7 +56,6 @@ const VerifyContactBaileys = async (
     number,
     lid,
     remoteJid: normalizedJid,
-    profilePicUrl: undefined,
     tenantId,
     pushname: name,
     isUser: true,
@@ -62,7 +63,9 @@ const VerifyContactBaileys = async (
     isGroup
   };
 
-  return CreateOrUpdateContactService(contactData);
+  const contact = await CreateOrUpdateContactService(contactData);
+  void refreshContactProfilePics([contact], tenantId, whatsappId);
+  return contact;
 };
 
 export default VerifyContactBaileys;
